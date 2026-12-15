@@ -1,0 +1,116 @@
+; Pure Kotoba S-form Companion Ontology for cloud-itonami/app-itonami-slides
+; Conforms to kotoba/oac/v1 S-form (zero EDN reader tags, Data != Authority).
+; Primary executable OSDK SSOT: osdk/ontology.mts + osdk/runtime.mts
+
+(ontology cloud.itonami.itonamislidesworkspace.ontology
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:status :active-companion)
+  (:as-of "2026-12-15")
+  (:authority "cloud-itonami/app-itonami-slides")
+  (:iri-base "https://itonami.cloud/ns/itonami-slides-workspace#")
+
+  (class :itonami-slides-workspace/Workspace
+    (:extends [:kotoba/Resource])
+    (:implements [:itonami-slides-workspace/DomainGovernedArtifact])
+    (:primary-key :itonami-slides-workspace/entityId)
+    (:required [:itonami-slides-workspace/entityId :itonami-slides-workspace/workspaceSlug :itonami-slides-workspace/displayName :itonami-slides-workspace/isActive])
+    (:invariant "Every ArtifactLink must reference exactly two existing artifacts within the same Workspace; orphan links are rejected.")
+    (:meaning "governed-container"))
+
+  (class :itonami-slides-workspace/Deck
+    (:extends [:kotoba/Resource])
+    (:implements [:itonami-slides-workspace/DomainGovernedArtifact])
+    (:primary-key :itonami-slides-workspace/entityId)
+    (:required [:itonami-slides-workspace/entityId :itonami-slides-workspace/title :itonami-slides-workspace/sceneCount :itonami-slides-workspace/publishedAt :itonami-slides-workspace/isPublished])
+    (:invariant "Scene orderIndex values within a Deck must form a contiguous zero-based sequence with no gaps or duplicates.")
+    (:meaning "ordered-collection"))
+
+  (class :itonami-slides-workspace/Scene
+    (:extends [:kotoba/Resource])
+    (:implements [:itonami-slides-workspace/DomainGovernedArtifact])
+    (:primary-key :itonami-slides-workspace/entityId)
+    (:required [:itonami-slides-workspace/entityId :itonami-slides-workspace/title :itonami-slides-workspace/orderIndex :itonami-slides-workspace/speakerNotes :itonami-slides-workspace/hasVisuals])
+    (:invariant "A Deck cannot transition to isPublished=true unless all contained Scenes have hasVisuals resolved and all referenced Documents are promoted")
+    (:meaning "state-transition"))
+
+  (class :itonami-slides-workspace/Document
+    (:extends [:kotoba/Resource])
+    (:implements [:itonami-slides-workspace/DomainGovernedArtifact])
+    (:primary-key :itonami-slides-workspace/entityId)
+    (:required [:itonami-slides-workspace/entityId :itonami-slides-workspace/title :itonami-slides-workspace/wordCount :itonami-slides-workspace/lastModifiedAt :itonami-slides-workspace/isDraft])
+    (:invariant "A Sheet's rowCount and columnCount must reflect the last successful recompute; stale counts after formula edits are invalid until recompute-")
+    (:meaning "computed-fact"))
+
+  (class :itonami-slides-workspace/Sheet
+    (:extends [:kotoba/Resource])
+    (:implements [:itonami-slides-workspace/DomainGovernedArtifact])
+    (:primary-key :itonami-slides-workspace/entityId)
+    (:required [:itonami-slides-workspace/entityId :itonami-slides-workspace/title :itonami-slides-workspace/rowCount :itonami-slides-workspace/columnCount :itonami-slides-workspace/lastComputedAt])
+    (:invariant "ArtifactLink.linkKind must be one of: uses, embeds, references, derives-from. Unknown kinds are rejected at write time.")
+    (:meaning "controlled-vocabulary"))
+
+  (class :itonami-slides-workspace/ArtifactLink
+    (:extends [:kotoba/Resource])
+    (:implements [:itonami-slides-workspace/DomainGovernedArtifact])
+    (:primary-key :itonami-slides-workspace/entityId)
+    (:required [:itonami-slides-workspace/entityId :itonami-slides-workspace/linkKind :itonami-slides-workspace/sourceRef :itonami-slides-workspace/targetRef])
+    (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
+    (:meaning "An edge in the workspace graph connecting two artifacts (e.g., a deck uses a document, a deck embeds a sheet)."))
+
+  (relation :itonami-slides-workspace/deckContainsScene
+    (:from :itonami-slides-workspace/Deck)
+    (:to :itonami-slides-workspace/Scene)
+    (:foreign-key :itonami-slides-workspace/entityId))
+
+  (relation :itonami-slides-workspace/deckUsesDocument
+    (:from :itonami-slides-workspace/Deck)
+    (:to :itonami-slides-workspace/Document)
+    (:foreign-key :itonami-slides-workspace/entityId))
+
+  (relation :itonami-slides-workspace/deckEmbedsSheet
+    (:from :itonami-slides-workspace/Deck)
+    (:to :itonami-slides-workspace/Sheet)
+    (:foreign-key :itonami-slides-workspace/entityId))
+
+  (relation :itonami-slides-workspace/workspaceContainsDeck
+    (:from :itonami-slides-workspace/Workspace)
+    (:to :itonami-slides-workspace/Deck)
+    (:foreign-key :itonami-slides-workspace/entityId))
+
+  (relation :itonami-slides-workspace/workspaceContainsDocument
+    (:from :itonami-slides-workspace/Workspace)
+    (:to :itonami-slides-workspace/Document)
+    (:foreign-key :itonami-slides-workspace/entityId))
+
+  (action :itonami-slides-workspace/publish-deck
+    (:target :itonami-slides-workspace/Deck)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Marks a deck as published, stamps the publishedAt timestamp, and triggers rendering to the host surface."))
+
+  (action :itonami-slides-workspace/reorder-scene
+    (:target :itonami-slides-workspace/Scene)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Updates the orderIndex of a scene within its parent deck to reflect a new presentation sequence."))
+
+  (action :itonami-slides-workspace/promote-document
+    (:target :itonami-slides-workspace/Document)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Transitions a draft document out of draft state, making it available for linking from decks and sheets."))
+
+  (action :itonami-slides-workspace/recompute-sheet
+    (:target :itonami-slides-workspace/Sheet)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Triggers recalculation of all formulas in the sheet and stamps the lastComputedAt timestamp."))
+
+  (action :itonami-slides-workspace/archive-workspace
+    (:target :itonami-slides-workspace/Workspace)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Sets isActive to false on a workspace, preventing further item additions while preserving the graph."))
+
+)
