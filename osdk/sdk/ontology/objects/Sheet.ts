@@ -17,6 +17,7 @@ import type {
 
 export namespace Sheet {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'columnCount'
     | 'createdAt'
     | 'egressPermitted'
@@ -24,16 +25,24 @@ export namespace Sheet {
     | 'executionMode'
     | 'governanceStatus'
     | 'lastComputedAt'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
     | 'rowCount'
-    | 'title'
+    | 'sheetTitle'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly embeddingDecks: $SingleLinkAccessor<Deck>;
+    readonly sheet: $SingleLinkAccessor<Deck>;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -79,15 +88,27 @@ export namespace Sheet {
     /**
      *   property status: active
      *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'RowCount'
      */
     readonly rowCount: $PropType['integer'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'Title'
+     *   display name: 'SheetTitle'
      */
-    readonly title: $PropType['string'] | undefined;
+    readonly sheetTitle: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -130,7 +151,7 @@ export interface Sheet extends $ObjectTypeDefinition {
     strictProps: Sheet.StrictProps;
     requiredProps: 'entityId';
     apiName: 'Sheet';
-    description: 'A tabular data artifact containing ranges, formulas, and facts within the workspace.';
+    description: 'A tabular data surface within the workspace supporting ranges, formulas, and facts.';
     displayName: 'Sheet';
     icon: {
       type: 'blueprint';
@@ -139,18 +160,24 @@ export interface Sheet extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      embeddingDecks: $ObjectMetadata.Link<Deck, false>;
+      sheet: $ObjectMetadata.Link<Deck, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -196,15 +223,27 @@ export interface Sheet extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'RowCount'
        */
       rowCount: $PropertyDef<'integer', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'Title'
+       *   display name: 'SheetTitle'
        */
-      title: $PropertyDef<'string', 'nullable', 'single'>;
+      sheetTitle: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

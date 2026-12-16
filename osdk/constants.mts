@@ -1,11 +1,33 @@
 export const REPO_FULL_NAME = "cloud-itonami/app-itonami-slides" as const;
 export const ONTOLOGY_RID = "ri.ontology.main.ontology.cloud-itonami-app-itonami-slides-v1" as const;
-export const ONTOLOGY_NAMESPACE = "cloud.itonami.itonamislidesworkspace" as const;
+export const ONTOLOGY_NAMESPACE = "cloud.itonami.slidesworkspace" as const;
 export const ONTOLOGY_API_NAME = "cloudItonamiAppItonamiSlides" as const;
-export const ONTOLOGY_DISPLAY_NAME = "Itonami Slides Workspace Ontology" as const;
-export const ONTOLOGY_SUMMARY = "A Palantir Foundry ontology for the Itonami slides workspace graph, modeling decks, scenes, documents, sheets, and their inter-linkages as EDN-native artifacts." as const;
-export const INTERFACE_API_NAME = "DomainGovernedArtifact" as const;
-export const SDK_PACKAGE_NAME = "@itonami/itonami-slides-workspace-osdk/1" as const;
+export const ONTOLOGY_DISPLAY_NAME = "Slides Workspace Ontology" as const;
+export const ONTOLOGY_SUMMARY = "GFTD workspace surface ontology for decks, scenes, documents, sheets, and artifact links managed via the slides CLJC model." as const;
+export const INTERFACE_API_NAME = "gov.DomainGovernedArtifact" as const;
+export const CROSS_ONTOLOGY_MODE = true as const;
+export const ONTOLOGY_VERIFICATION_STATE = "hypothesis" as const;
+export const CANONICAL_PARENT_OBJECT = "oac.SekaiShushuDomain" as const;
+export const CANONICAL_PARENT_INTERFACE = "gov.DomainGovernedArtifact" as const;
+export const IMPORTED_ONTOLOGY_REFS = ["west-manifest.governance-core (gov.DomainGovernedArtifact, gov.RepositoryAnchor)","itonami.oac.keisan.shushu (oac.SekaiShushuDomain)"] as const;
+export const CROSS_ONTOLOGY_LINKS = [
+  {
+    "apiName": "slidesWorkspaceToRepositoryAnchor",
+    "fromObject": "Workspace",
+    "targetObject": "gov.RepositoryAnchor",
+    "targetOntology": "west-manifest.governance-core",
+    "foreignKey": "repositoryAnchorId"
+  },
+  {
+    "apiName": "slidesWorkspaceToCanonicalParent",
+    "fromObject": "Workspace",
+    "targetObject": "oac.SekaiShushuDomain",
+    "targetOntology": "itonami.oac.keisan.shushu",
+    "foreignKey": "canonicalTargetId"
+  }
+] as const;
+export const MD_DOCS_INDEXED = 2 as const;
+export const SDK_PACKAGE_NAME = "@itonami/slides-workspace-osdk/1" as const;
 export const GREEN_CROSS_ADR = "ADR-2608130100" as const;
 export const CREDENTIAL_CARDS_ADR = "ADR-0093" as const;
 export const RESERVED_YATAVERSE_PORT = 8788 as const;
@@ -29,8 +51,8 @@ export const ACTION_BINDINGS = {
     "objectType": "Deck",
     "primaryKey": "entityId"
   },
-  "reorder-scene": {
-    "objectType": "Scene",
+  "archive-workspace": {
+    "objectType": "Workspace",
     "primaryKey": "entityId"
   },
   "promote-document": {
@@ -41,8 +63,8 @@ export const ACTION_BINDINGS = {
     "objectType": "Sheet",
     "primaryKey": "entityId"
   },
-  "archive-workspace": {
-    "objectType": "Workspace",
+  "reorder-scene": {
+    "objectType": "Scene",
     "primaryKey": "entityId"
   }
 } as const;

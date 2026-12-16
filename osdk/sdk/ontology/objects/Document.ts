@@ -18,30 +18,51 @@ import type {
 
 export namespace Document {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'createdAt'
+    | 'documentFormat'
+    | 'documentTitle'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isDraft'
-    | 'lastModifiedAt'
-    | 'title'
+    | 'isArchived'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest'
     | 'wordCount';
 
   export interface Links {
-    readonly parentWorkspace: $SingleLinkAccessor<Workspace>;
-    readonly referencingDecks: $SingleLinkAccessor<Deck>;
+    readonly document: $SingleLinkAccessor<Deck>;
+    readonly workspace: $SingleLinkAccessor<Workspace>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'CreatedAt'
      */
     readonly createdAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'DocumentFormat'
+     */
+    readonly documentFormat: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'DocumentTitle'
+     */
+    readonly documentTitle: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -69,21 +90,21 @@ export namespace Document {
     /**
      *   property status: active
      *
-     *   display name: 'IsDraft'
+     *   display name: 'IsArchived'
      */
-    readonly isDraft: $PropType['boolean'] | undefined;
+    readonly isArchived: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'LastModifiedAt'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly lastModifiedAt: $PropType['timestamp'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'Title'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly title: $PropType['string'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -132,7 +153,7 @@ export interface Document extends $ObjectTypeDefinition {
     strictProps: Document.StrictProps;
     requiredProps: 'entityId';
     apiName: 'Document';
-    description: 'A narrative document, outline, or decision record within the workspace graph.';
+    description: 'A standalone document or memo within the workspace, supporting outlines and decisions.';
     displayName: 'Document';
     icon: {
       type: 'blueprint';
@@ -141,14 +162,14 @@ export interface Document extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      parentWorkspace: $ObjectMetadata.Link<Workspace, false>;
-      referencingDecks: $ObjectMetadata.Link<Deck, false>;
+      document: $ObjectMetadata.Link<Deck, false>;
+      workspace: $ObjectMetadata.Link<Workspace, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -157,9 +178,27 @@ export interface Document extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'CreatedAt'
        */
       createdAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'DocumentFormat'
+       */
+      documentFormat: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'DocumentTitle'
+       */
+      documentTitle: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -187,21 +226,21 @@ export interface Document extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsDraft'
+       *   display name: 'IsArchived'
        */
-      isDraft: $PropertyDef<'boolean', 'nullable', 'single'>;
+      isArchived: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'LastModifiedAt'
+       *   display name: 'OntologyVerificationState'
        */
-      lastModifiedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'Title'
+       *   display name: 'RepositoryAnchorId'
        */
-      title: $PropertyDef<'string', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

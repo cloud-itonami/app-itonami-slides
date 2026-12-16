@@ -11,6 +11,12 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace recomputeSheet {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     columnCount: {
       displayName: 'ColumnCount';
       multiplicity: false;
@@ -53,14 +59,26 @@ export namespace recomputeSheet {
       nullable: true;
       type: 'timestamp';
     };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     rowCount: {
       displayName: 'RowCount';
       multiplicity: false;
       nullable: false;
       type: 'integer';
     };
-    title: {
-      displayName: 'Title';
+    sheetTitle: {
+      displayName: 'SheetTitle';
       multiplicity: false;
       nullable: false;
       type: 'string';
@@ -80,9 +98,11 @@ export namespace recomputeSheet {
   };
 
   /**
-   * Triggers recalculation of all formulas in the sheet and stamps the lastComputedAt timestamp.
+   * Triggers formula recomputation across all ranges in the sheet.
    */
   export interface Params {
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
     readonly columnCount: ActionParam.PrimitiveType<'integer'>;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
@@ -97,9 +117,13 @@ export namespace recomputeSheet {
 
     readonly lastComputedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+
     readonly rowCount: ActionParam.PrimitiveType<'integer'>;
 
-    readonly title: ActionParam.PrimitiveType<'string'>;
+    readonly sheetTitle: ActionParam.PrimitiveType<'string'>;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -109,7 +133,7 @@ export namespace recomputeSheet {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Triggers recalculation of all formulas in the sheet and stamps the lastComputedAt timestamp.
+     * Triggers formula recomputation across all ranges in the sheet.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: recomputeSheet.Params,
@@ -124,12 +148,13 @@ export namespace recomputeSheet {
 }
 
 /**
- * Triggers recalculation of all formulas in the sheet and stamps the lastComputedAt timestamp.
+ * Triggers formula recomputation across all ranges in the sheet.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"integer">} columnCount
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
@@ -137,15 +162,17 @@ export namespace recomputeSheet {
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
  * @param {ActionParam.PrimitiveType<"timestamp">} [lastComputedAt]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"integer">} rowCount
- * @param {ActionParam.PrimitiveType<"string">} title
+ * @param {ActionParam.PrimitiveType<"string">} sheetTitle
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface recomputeSheet extends ActionDefinition<recomputeSheet.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'recomputeSheet';
-    description: 'Triggers recalculation of all formulas in the sheet and stamps the lastComputedAt timestamp.';
+    description: 'Triggers formula recomputation across all ranges in the sheet.';
     displayName: 'Recompute Sheet';
     modifiedEntities: {
       Sheet: {
