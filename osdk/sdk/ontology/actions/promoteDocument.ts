@@ -11,11 +11,29 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace promoteDocument {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
       nullable: false;
       type: 'timestamp';
+    };
+    documentFormat: {
+      displayName: 'DocumentFormat';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
+    documentTitle: {
+      displayName: 'DocumentTitle';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
     };
     egressPermitted: {
       displayName: 'EgressPermitted';
@@ -41,22 +59,22 @@ export namespace promoteDocument {
       nullable: false;
       type: 'string';
     };
-    isDraft: {
-      displayName: 'IsDraft';
+    isArchived: {
+      displayName: 'IsArchived';
       multiplicity: false;
       nullable: true;
       type: 'boolean';
     };
-    lastModifiedAt: {
-      displayName: 'LastModifiedAt';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
-      nullable: false;
-      type: 'timestamp';
+      nullable: true;
+      type: 'string';
     };
-    title: {
-      displayName: 'Title';
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
       multiplicity: false;
-      nullable: false;
+      nullable: true;
       type: 'string';
     };
     updatedAt: {
@@ -80,10 +98,16 @@ export namespace promoteDocument {
   };
 
   /**
-   * Transitions a draft document out of draft state, making it available for linking from decks and sheets.
+   * Promotes a document from draft status to active within the workspace.
    */
   export interface Params {
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
+
+    readonly documentFormat: ActionParam.PrimitiveType<'string'>;
+
+    readonly documentTitle: ActionParam.PrimitiveType<'string'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
 
@@ -93,11 +117,11 @@ export namespace promoteDocument {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly isDraft?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly isArchived?: ActionParam.PrimitiveType<'boolean'> | null;
 
-    readonly lastModifiedAt: ActionParam.PrimitiveType<'timestamp'>;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly title: ActionParam.PrimitiveType<'string'>;
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -109,7 +133,7 @@ export namespace promoteDocument {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Transitions a draft document out of draft state, making it available for linking from decks and sheets.
+     * Promotes a document from draft status to active within the workspace.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: promoteDocument.Params,
@@ -124,20 +148,23 @@ export namespace promoteDocument {
 }
 
 /**
- * Transitions a draft document out of draft state, making it available for linking from decks and sheets.
+ * Promotes a document from draft status to active within the workspace.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
+ * @param {ActionParam.PrimitiveType<"string">} documentFormat
+ * @param {ActionParam.PrimitiveType<"string">} documentTitle
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} [isDraft]
- * @param {ActionParam.PrimitiveType<"timestamp">} lastModifiedAt
- * @param {ActionParam.PrimitiveType<"string">} title
+ * @param {ActionParam.PrimitiveType<"boolean">} [isArchived]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  * @param {ActionParam.PrimitiveType<"integer">} wordCount
@@ -145,7 +172,7 @@ export namespace promoteDocument {
 export interface promoteDocument extends ActionDefinition<promoteDocument.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'promoteDocument';
-    description: 'Transitions a draft document out of draft state, making it available for linking from decks and sheets.';
+    description: 'Promotes a document from draft status to active within the workspace.';
     displayName: 'Promote Document';
     modifiedEntities: {
       Document: {

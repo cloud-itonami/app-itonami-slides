@@ -16,20 +16,29 @@ import type {
 
 export namespace ArtifactLink {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'linkKind'
-    | 'sourceRef'
-    | 'targetRef'
+    | 'linkedAt'
+    | 'linkType'
+    | 'linkWeight'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest';
 
   export type Links = {};
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -63,21 +72,33 @@ export namespace ArtifactLink {
     /**
      *   property status: active
      *
-     *   display name: 'LinkKind'
+     *   display name: 'LinkedAt'
      */
-    readonly linkKind: $PropType['string'] | undefined;
+    readonly linkedAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'SourceRef'
+     *   display name: 'LinkType'
      */
-    readonly sourceRef: $PropType['string'] | undefined;
+    readonly linkType: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'TargetRef'
+     *   display name: 'LinkWeight'
      */
-    readonly targetRef: $PropType['string'] | undefined;
+    readonly linkWeight: $PropType['double'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -120,7 +141,7 @@ export interface ArtifactLink extends $ObjectTypeDefinition {
     strictProps: ArtifactLink.StrictProps;
     requiredProps: 'entityId';
     apiName: 'ArtifactLink';
-    description: 'An edge in the workspace graph connecting two artifacts (e.g., a deck uses a document, a deck embeds a sheet).';
+    description: 'A typed relationship between two workspace artifacts (e.g., deck uses document, deck embeds sheet).';
     displayName: 'Artifact Link';
     icon: {
       type: 'blueprint';
@@ -129,16 +150,22 @@ export interface ArtifactLink extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {};
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -172,21 +199,33 @@ export interface ArtifactLink extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'LinkKind'
+       *   display name: 'LinkedAt'
        */
-      linkKind: $PropertyDef<'string', 'nullable', 'single'>;
+      linkedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'SourceRef'
+       *   display name: 'LinkType'
        */
-      sourceRef: $PropertyDef<'string', 'nullable', 'single'>;
+      linkType: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'TargetRef'
+       *   display name: 'LinkWeight'
        */
-      targetRef: $PropertyDef<'string', 'nullable', 'single'>;
+      linkWeight: $PropertyDef<'double', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

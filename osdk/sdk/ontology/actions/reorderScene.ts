@@ -11,6 +11,12 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace reorderScene {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
@@ -41,26 +47,38 @@ export namespace reorderScene {
       nullable: false;
       type: 'string';
     };
-    hasVisuals: {
-      displayName: 'HasVisuals';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
       nullable: true;
-      type: 'boolean';
+      type: 'string';
     };
-    orderIndex: {
-      displayName: 'OrderIndex';
+    renderedAt: {
+      displayName: 'RenderedAt';
+      multiplicity: false;
+      nullable: true;
+      type: 'timestamp';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    sceneOrder: {
+      displayName: 'SceneOrder';
       multiplicity: false;
       nullable: false;
       type: 'integer';
     };
-    speakerNotes: {
-      displayName: 'SpeakerNotes';
+    sceneTitle: {
+      displayName: 'SceneTitle';
       multiplicity: false;
       nullable: false;
       type: 'string';
     };
-    title: {
-      displayName: 'Title';
+    speakerNotes: {
+      displayName: 'SpeakerNotes';
       multiplicity: false;
       nullable: false;
       type: 'string';
@@ -80,9 +98,11 @@ export namespace reorderScene {
   };
 
   /**
-   * Updates the orderIndex of a scene within its parent deck to reflect a new presentation sequence.
+   * Changes the positional order of a scene within its parent deck.
    */
   export interface Params {
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
@@ -93,13 +113,17 @@ export namespace reorderScene {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly hasVisuals?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly orderIndex: ActionParam.PrimitiveType<'integer'>;
+    readonly renderedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly sceneOrder: ActionParam.PrimitiveType<'integer'>;
+
+    readonly sceneTitle: ActionParam.PrimitiveType<'string'>;
 
     readonly speakerNotes: ActionParam.PrimitiveType<'string'>;
-
-    readonly title: ActionParam.PrimitiveType<'string'>;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -109,7 +133,7 @@ export namespace reorderScene {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Updates the orderIndex of a scene within its parent deck to reflect a new presentation sequence.
+     * Changes the positional order of a scene within its parent deck.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: reorderScene.Params,
@@ -124,28 +148,31 @@ export namespace reorderScene {
 }
 
 /**
- * Updates the orderIndex of a scene within its parent deck to reflect a new presentation sequence.
+ * Changes the positional order of a scene within its parent deck.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} [hasVisuals]
- * @param {ActionParam.PrimitiveType<"integer">} orderIndex
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"timestamp">} [renderedAt]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"integer">} sceneOrder
+ * @param {ActionParam.PrimitiveType<"string">} sceneTitle
  * @param {ActionParam.PrimitiveType<"string">} speakerNotes
- * @param {ActionParam.PrimitiveType<"string">} title
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface reorderScene extends ActionDefinition<reorderScene.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'reorderScene';
-    description: 'Updates the orderIndex of a scene within its parent deck to reflect a new presentation sequence.';
+    description: 'Changes the positional order of a scene within its parent deck.';
     displayName: 'Reorder Scene';
     modifiedEntities: {
       Scene: {

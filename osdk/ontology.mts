@@ -1,9 +1,12 @@
 import {
+  type InterfaceType,
+  type ObjectType,
+  OntologyEntityTypeEnum,
   defineCreateObjectAction,
-  defineInterface,
   defineLink,
   defineObject,
-  defineSharedPropertyType,
+  importOntologyEntity,
+  importSharedPropertyType,
 } from "@osdk/maker";
 
 const str = () => ({ type: "string" as const });
@@ -31,51 +34,92 @@ const reqChoice = (values: readonly string[]) => ({
   allowedValues: oneOf(values),
 });
 
-export const sptValidationDigest = defineSharedPropertyType({
+// Canonical SharedPropertyTypes imported from com-junkawasaki/west-manifest governance-core (zero local duplication)
+export const sptValidationDigest = importSharedPropertyType({
   apiName: "validationDigest",
-  displayName: "Validation Digest",
-  type: "string",
-  description: "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptExecutionMode = defineSharedPropertyType({
+export const sptExecutionMode = importSharedPropertyType({
   apiName: "executionMode",
-  displayName: "Execution Mode",
-  type: "string",
-  description: "Palantir OSDK governed execution mode.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptEgressPermitted = defineSharedPropertyType({
+export const sptEgressPermitted = importSharedPropertyType({
   apiName: "egressPermitted",
-  displayName: "Egress Permitted",
-  type: "boolean",
-  description: "Green-Cross ADR-2608130100 egress posture (false by default).",
+  packageName: "gov",
+  typeHint: "boolean",
 });
-export const sptGovernanceStatus = defineSharedPropertyType({
+export const sptGovernanceStatus = importSharedPropertyType({
   apiName: "governanceStatus",
-  displayName: "Governance Status",
-  type: "string",
-  description: "Fail-closed OSDK governance state.",
+  packageName: "gov",
+  typeHint: "string",
 });
 
-export const domainGovernedArtifact = defineInterface({
-  apiName: "DomainGovernedArtifact",
-  displayName: "DomainGovernedArtifact",
-  description: "Common governed interface for cloud-itonami/app-itonami-slides under ADR-2608130100 and ADR-0093.",
-  properties: {
-    validationDigest: sptValidationDigest,
-    executionMode: sptExecutionMode,
-    egressPermitted: sptEgressPermitted,
-    governanceStatus: sptGovernanceStatus,
+// Canonical InterfaceType imported from west-manifest.governance-core
+export const extDomainGovernedArtifact = {
+  __type: OntologyEntityTypeEnum.INTERFACE_TYPE,
+  apiName: "gov.DomainGovernedArtifact",
+  displayMetadata: {
+    displayName: "DomainGovernedArtifact",
+    description: "Canonical governed artifact interface imported from west-manifest governance-core.",
   },
-});
+  status: { type: "active" as const },
+  extendsInterfaces: [],
+  links: [],
+  propertiesV2: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+  propertiesV3: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+} as const;
+importOntologyEntity(extDomainGovernedArtifact as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+// Canonical parent ObjectTypes imported for cross-ontology defineLink
+export const extRepositoryAnchor = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "gov.RepositoryAnchor",
+  displayName: "Repository Anchor",
+  pluralDisplayName: "Repository Anchors",
+  primaryKeyPropertyApiName: "repoId",
+  titlePropertyApiName: "repoId",
+  properties: [
+    { apiName: "repoId", type: "string", displayName: "Repository ID" },
+    { apiName: "org", type: "string", displayName: "Owned Organization" },
+    { apiName: "verificationState", type: "string", displayName: "Verification State" },
+  ],
+} as const;
+importOntologyEntity(extRepositoryAnchor as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+export const extCanonicalParent = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "oac.SekaiShushuDomain",
+  displayName: "Sekai Shushu Domain",
+  pluralDisplayName: "Sekai Shushu Domains",
+  primaryKeyPropertyApiName: "domainId",
+  titlePropertyApiName: "domainId",
+  properties: [
+    { apiName: "domainId", type: "string", displayName: "Canonical Parent ID" },
+    { apiName: "canonicalCode", type: "string", displayName: "Canonical Code" },
+  ],
+} as const;
+importOntologyEntity(extCanonicalParent as unknown as Parameters<typeof importOntologyEntity>[0]);
 
 const interfaceMapping = [
   {
-    implements: domainGovernedArtifact,
+    implements: extDomainGovernedArtifact as unknown as InterfaceType,
     propertyMapping: [
-      { interfaceProperty: "validationDigest", mapsTo: "validationDigest" },
-      { interfaceProperty: "executionMode", mapsTo: "executionMode" },
-      { interfaceProperty: "egressPermitted", mapsTo: "egressPermitted" },
-      { interfaceProperty: "governanceStatus", mapsTo: "governanceStatus" },
+      { interfaceProperty: "gov.validationDigest", mapsTo: "validationDigest" },
+      { interfaceProperty: "gov.executionMode", mapsTo: "executionMode" },
+      { interfaceProperty: "gov.egressPermitted", mapsTo: "egressPermitted" },
+      { interfaceProperty: "gov.governanceStatus", mapsTo: "governanceStatus" },
     ],
   },
 ];
@@ -84,19 +128,22 @@ export const objWorkspace = defineObject({
   apiName: "Workspace",
   displayName: "Workspace",
   pluralDisplayName: "Workspaces",
-  description: "A top-level EDN-native workspace container that holds items of various kinds (decks, docs, sheets) and their inter-linkages.",
+  description: "Top-level GFTD workspace container that aggregates decks, documents, and sheets into a single EDN-native graph.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
+    workspaceName: str(),
     workspaceSlug: str(),
-    displayName: str(),
     isActive: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -106,20 +153,24 @@ export const objDeck = defineObject({
   apiName: "Deck",
   displayName: "Deck",
   pluralDisplayName: "Decks",
-  description: "A presentation deck composed of ordered scenes, speaker notes, and publishing metadata.",
+  description: "A presentation deck composed of ordered scenes, speaker notes, and embedded artifacts.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
-    title: str(),
+    deckTitle: str(),
+    deckVersion: int(),
     sceneCount: int(),
-    publishedAt: ts(),
+    lastModifiedAt: ts(),
     isPublished: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -129,20 +180,23 @@ export const objScene = defineObject({
   apiName: "Scene",
   displayName: "Scene",
   pluralDisplayName: "Scenes",
-  description: "An individual scene or slide within a deck, containing visual and narrative content.",
+  description: "An individual slide or scene within a deck, containing visual and narrative content.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
-    title: str(),
-    orderIndex: int(),
+    sceneTitle: str(),
+    sceneOrder: int(),
     speakerNotes: str(),
-    hasVisuals: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    renderedAt: ts(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -152,20 +206,23 @@ export const objDocument = defineObject({
   apiName: "Document",
   displayName: "Document",
   pluralDisplayName: "Documents",
-  description: "A narrative document, outline, or decision record within the workspace graph.",
+  description: "A standalone document or memo within the workspace, supporting outlines and decisions.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
-    title: str(),
+    documentTitle: str(),
+    documentFormat: str(),
     wordCount: int(),
-    lastModifiedAt: ts(),
-    isDraft: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    isArchived: bool(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -175,20 +232,23 @@ export const objSheet = defineObject({
   apiName: "Sheet",
   displayName: "Sheet",
   pluralDisplayName: "Sheets",
-  description: "A tabular data artifact containing ranges, formulas, and facts within the workspace.",
+  description: "A tabular data surface within the workspace supporting ranges, formulas, and facts.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
-    title: str(),
+    sheetTitle: str(),
     rowCount: int(),
     columnCount: int(),
     lastComputedAt: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -198,91 +258,25 @@ export const objArtifactLink = defineObject({
   apiName: "ArtifactLink",
   displayName: "Artifact Link",
   pluralDisplayName: "Artifact Links",
-  description: "An edge in the workspace graph connecting two artifacts (e.g., a deck uses a document, a deck embeds a sheet).",
+  description: "A typed relationship between two workspace artifacts (e.g., deck uses document, deck embeds sheet).",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
-    linkKind: str(),
-    sourceRef: str(),
-    targetRef: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    linkType: str(),
+    linkWeight: dbl(),
+    linkedAt: ts(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
-});
-
-export const linkDeckContainsScene = defineLink({
-  apiName: "deckContainsScene",
-  one: {
-    object: objDeck,
-    metadata: {
-      apiName: "scenes",
-      displayName: "scenes",
-      pluralDisplayName: "scenes",
-      visibility: "NORMAL",
-    },
-  },
-  toMany: {
-    object: objScene,
-    metadata: {
-      apiName: "parentDeck",
-      displayName: "parentDeck",
-      pluralDisplayName: "parentDeck",
-      visibility: "NORMAL",
-    },
-  },
-  manyForeignKeyProperty: "entityId",
-});
-
-export const linkDeckUsesDocument = defineLink({
-  apiName: "deckUsesDocument",
-  one: {
-    object: objDeck,
-    metadata: {
-      apiName: "referencedDocuments",
-      displayName: "referencedDocuments",
-      pluralDisplayName: "referencedDocuments",
-      visibility: "NORMAL",
-    },
-  },
-  toMany: {
-    object: objDocument,
-    metadata: {
-      apiName: "referencingDecks",
-      displayName: "referencingDecks",
-      pluralDisplayName: "referencingDecks",
-      visibility: "NORMAL",
-    },
-  },
-  manyForeignKeyProperty: "entityId",
-});
-
-export const linkDeckEmbedsSheet = defineLink({
-  apiName: "deckEmbedsSheet",
-  one: {
-    object: objDeck,
-    metadata: {
-      apiName: "embeddedSheets",
-      displayName: "embeddedSheets",
-      pluralDisplayName: "embeddedSheets",
-      visibility: "NORMAL",
-    },
-  },
-  toMany: {
-    object: objSheet,
-    metadata: {
-      apiName: "embeddingDecks",
-      displayName: "embeddingDecks",
-      pluralDisplayName: "embeddingDecks",
-      visibility: "NORMAL",
-    },
-  },
-  manyForeignKeyProperty: "entityId",
 });
 
 export const linkWorkspaceContainsDeck = defineLink({
@@ -299,9 +293,78 @@ export const linkWorkspaceContainsDeck = defineLink({
   toMany: {
     object: objDeck,
     metadata: {
-      apiName: "parentWorkspace",
-      displayName: "parentWorkspace",
-      pluralDisplayName: "parentWorkspace",
+      apiName: "workspace",
+      displayName: "workspace",
+      pluralDisplayName: "workspace",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "entityId",
+});
+
+export const linkDeckContainsScene = defineLink({
+  apiName: "deckContainsScene",
+  one: {
+    object: objDeck,
+    metadata: {
+      apiName: "scenes",
+      displayName: "scenes",
+      pluralDisplayName: "scenes",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objScene,
+    metadata: {
+      apiName: "deck",
+      displayName: "deck",
+      pluralDisplayName: "deck",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "entityId",
+});
+
+export const linkDeckReferencesDocument = defineLink({
+  apiName: "deckReferencesDocument",
+  one: {
+    object: objDeck,
+    metadata: {
+      apiName: "referencingDecks",
+      displayName: "referencingDecks",
+      pluralDisplayName: "referencingDecks",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objDocument,
+    metadata: {
+      apiName: "document",
+      displayName: "document",
+      pluralDisplayName: "document",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "entityId",
+});
+
+export const linkDeckEmbedsSheet = defineLink({
+  apiName: "deckEmbedsSheet",
+  one: {
+    object: objDeck,
+    metadata: {
+      apiName: "embeddingDecks",
+      displayName: "embeddingDecks",
+      pluralDisplayName: "embeddingDecks",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objSheet,
+    metadata: {
+      apiName: "sheet",
+      displayName: "sheet",
+      pluralDisplayName: "sheet",
       visibility: "NORMAL",
     },
   },
@@ -322,83 +385,72 @@ export const linkWorkspaceContainsDocument = defineLink({
   toMany: {
     object: objDocument,
     metadata: {
-      apiName: "parentWorkspace",
-      displayName: "parentWorkspace",
-      pluralDisplayName: "parentWorkspace",
+      apiName: "workspace",
+      displayName: "workspace",
+      pluralDisplayName: "workspace",
       visibility: "NORMAL",
     },
   },
   manyForeignKeyProperty: "entityId",
 });
 
+export const linkToRepositoryAnchor = defineLink({
+  apiName: "slidesWorkspaceToRepositoryAnchor",
+  one: {
+    object: extRepositoryAnchor as unknown as ObjectType,
+    metadata: {
+      apiName: "slidesWorkspaceGovernedRecords",
+      displayName: "slidesWorkspaceGovernedRecords",
+      pluralDisplayName: "slidesWorkspaceGovernedRecords",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objWorkspace,
+    metadata: {
+      apiName: "repositoryAnchor",
+      displayName: "repositoryAnchor",
+      pluralDisplayName: "repositoryAnchor",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "repositoryAnchorId",
+});
+
+export const linkToCanonicalParent = defineLink({
+  apiName: "slidesWorkspaceToCanonicalParent",
+  one: {
+    object: extCanonicalParent as unknown as ObjectType,
+    metadata: {
+      apiName: "slidesWorkspaceDomainItems",
+      displayName: "slidesWorkspaceDomainItems",
+      pluralDisplayName: "slidesWorkspaceDomainItems",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objWorkspace,
+    metadata: {
+      apiName: "canonicalDomain",
+      displayName: "canonicalDomain",
+      pluralDisplayName: "canonicalDomain",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "canonicalTargetId",
+});
+
 export const actionPublishDeck = defineCreateObjectAction({
   objectType: objDeck,
   apiName: "publish-deck",
   displayName: "Publish Deck",
-  description: "Marks a deck as published, stamps the publishedAt timestamp, and triggers rendering to the host surface.",
+  description: "Marks a deck as published, making it available for rendering and distribution.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
-    title: reqStr(),
+    deckTitle: reqStr(),
+    deckVersion: reqInt(),
     sceneCount: reqInt(),
-    publishedAt: reqTs(),
-    egressPermitted: reqBool(),
-    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
-    validationDigest: reqStr(),
-    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
-    createdAt: reqTs(),
-  },
-});
-
-export const actionReorderScene = defineCreateObjectAction({
-  objectType: objScene,
-  apiName: "reorder-scene",
-  displayName: "Reorder Scene",
-  description: "Updates the orderIndex of a scene within its parent deck to reflect a new presentation sequence.",
-  status: "active",
-  parameterConfiguration: {
-    entityId: reqStr(),
-    title: reqStr(),
-    orderIndex: reqInt(),
-    speakerNotes: reqStr(),
-    egressPermitted: reqBool(),
-    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
-    validationDigest: reqStr(),
-    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
-    createdAt: reqTs(),
-  },
-});
-
-export const actionPromoteDocument = defineCreateObjectAction({
-  objectType: objDocument,
-  apiName: "promote-document",
-  displayName: "Promote Document",
-  description: "Transitions a draft document out of draft state, making it available for linking from decks and sheets.",
-  status: "active",
-  parameterConfiguration: {
-    entityId: reqStr(),
-    title: reqStr(),
-    wordCount: reqInt(),
-    lastModifiedAt: reqTs(),
-    egressPermitted: reqBool(),
-    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
-    validationDigest: reqStr(),
-    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
-    createdAt: reqTs(),
-  },
-});
-
-export const actionRecomputeSheet = defineCreateObjectAction({
-  objectType: objSheet,
-  apiName: "recompute-sheet",
-  displayName: "Recompute Sheet",
-  description: "Triggers recalculation of all formulas in the sheet and stamps the lastComputedAt timestamp.",
-  status: "active",
-  parameterConfiguration: {
-    entityId: reqStr(),
-    title: reqStr(),
-    rowCount: reqInt(),
-    columnCount: reqInt(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -411,13 +463,70 @@ export const actionArchiveWorkspace = defineCreateObjectAction({
   objectType: objWorkspace,
   apiName: "archive-workspace",
   displayName: "Archive Workspace",
-  description: "Sets isActive to false on a workspace, preventing further item additions while preserving the graph.",
+  description: "Deactivates a workspace and archives all contained artifacts.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
+    workspaceName: reqStr(),
     workspaceSlug: reqStr(),
-    displayName: reqStr(),
     isActive: reqBool(),
+    egressPermitted: reqBool(),
+    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
+    validationDigest: reqStr(),
+    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
+    createdAt: reqTs(),
+  },
+});
+
+export const actionPromoteDocument = defineCreateObjectAction({
+  objectType: objDocument,
+  apiName: "promote-document",
+  displayName: "Promote Document",
+  description: "Promotes a document from draft status to active within the workspace.",
+  status: "active",
+  parameterConfiguration: {
+    entityId: reqStr(),
+    documentTitle: reqStr(),
+    documentFormat: reqStr(),
+    wordCount: reqInt(),
+    egressPermitted: reqBool(),
+    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
+    validationDigest: reqStr(),
+    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
+    createdAt: reqTs(),
+  },
+});
+
+export const actionRecomputeSheet = defineCreateObjectAction({
+  objectType: objSheet,
+  apiName: "recompute-sheet",
+  displayName: "Recompute Sheet",
+  description: "Triggers formula recomputation across all ranges in the sheet.",
+  status: "active",
+  parameterConfiguration: {
+    entityId: reqStr(),
+    sheetTitle: reqStr(),
+    rowCount: reqInt(),
+    columnCount: reqInt(),
+    egressPermitted: reqBool(),
+    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
+    validationDigest: reqStr(),
+    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
+    createdAt: reqTs(),
+  },
+});
+
+export const actionReorderScene = defineCreateObjectAction({
+  objectType: objScene,
+  apiName: "reorder-scene",
+  displayName: "Reorder Scene",
+  description: "Changes the positional order of a scene within its parent deck.",
+  status: "active",
+  parameterConfiguration: {
+    entityId: reqStr(),
+    sceneTitle: reqStr(),
+    sceneOrder: reqInt(),
+    speakerNotes: reqStr(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),

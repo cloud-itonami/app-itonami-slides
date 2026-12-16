@@ -17,23 +17,32 @@ import type {
 
 export namespace Scene {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'hasVisuals'
-    | 'orderIndex'
+    | 'ontologyVerificationState'
+    | 'renderedAt'
+    | 'repositoryAnchorId'
+    | 'sceneOrder'
+    | 'sceneTitle'
     | 'speakerNotes'
-    | 'title'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly parentDeck: $SingleLinkAccessor<Deck>;
+    readonly deck: $SingleLinkAccessor<Deck>;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -67,27 +76,39 @@ export namespace Scene {
     /**
      *   property status: active
      *
-     *   display name: 'HasVisuals'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly hasVisuals: $PropType['boolean'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'OrderIndex'
+     *   display name: 'RenderedAt'
      */
-    readonly orderIndex: $PropType['integer'] | undefined;
+    readonly renderedAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'SceneOrder'
+     */
+    readonly sceneOrder: $PropType['integer'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'SceneTitle'
+     */
+    readonly sceneTitle: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
      *   display name: 'SpeakerNotes'
      */
     readonly speakerNotes: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'Title'
-     */
-    readonly title: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -130,7 +151,7 @@ export interface Scene extends $ObjectTypeDefinition {
     strictProps: Scene.StrictProps;
     requiredProps: 'entityId';
     apiName: 'Scene';
-    description: 'An individual scene or slide within a deck, containing visual and narrative content.';
+    description: 'An individual slide or scene within a deck, containing visual and narrative content.';
     displayName: 'Scene';
     icon: {
       type: 'blueprint';
@@ -139,18 +160,24 @@ export interface Scene extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      parentDeck: $ObjectMetadata.Link<Deck, false>;
+      deck: $ObjectMetadata.Link<Deck, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -184,27 +211,39 @@ export interface Scene extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'HasVisuals'
+       *   display name: 'OntologyVerificationState'
        */
-      hasVisuals: $PropertyDef<'boolean', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'OrderIndex'
+       *   display name: 'RenderedAt'
        */
-      orderIndex: $PropertyDef<'integer', 'nullable', 'single'>;
+      renderedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'SceneOrder'
+       */
+      sceneOrder: $PropertyDef<'integer', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'SceneTitle'
+       */
+      sceneTitle: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
        *   display name: 'SpeakerNotes'
        */
       speakerNotes: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'Title'
-       */
-      title: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

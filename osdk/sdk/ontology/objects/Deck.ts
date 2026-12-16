@@ -1,10 +1,10 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
+import type { Workspace } from './Workspace.js';
 import type { Scene } from './Scene.js';
 import type { Document } from './Document.js';
 import type { Sheet } from './Sheet.js';
-import type { Workspace } from './Workspace.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -20,32 +20,54 @@ import type {
 
 export namespace Deck {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'createdAt'
+    | 'deckTitle'
+    | 'deckVersion'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
     | 'isPublished'
-    | 'publishedAt'
+    | 'lastModifiedAt'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
     | 'sceneCount'
-    | 'title'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly embeddedSheets: Sheet.ObjectSet;
-    readonly parentWorkspace: $SingleLinkAccessor<Workspace>;
-    readonly referencedDocuments: Document.ObjectSet;
+    readonly embeddingDecks: Sheet.ObjectSet;
+    readonly referencingDecks: Document.ObjectSet;
     readonly scenes: Scene.ObjectSet;
+    readonly workspace: $SingleLinkAccessor<Workspace>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'CreatedAt'
      */
     readonly createdAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'DeckTitle'
+     */
+    readonly deckTitle: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'DeckVersion'
+     */
+    readonly deckVersion: $PropType['integer'] | undefined;
     /**
      *   property status: active
      *
@@ -79,21 +101,27 @@ export namespace Deck {
     /**
      *   property status: active
      *
-     *   display name: 'PublishedAt'
+     *   display name: 'LastModifiedAt'
      */
-    readonly publishedAt: $PropType['timestamp'] | undefined;
+    readonly lastModifiedAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
      *   display name: 'SceneCount'
      */
     readonly sceneCount: $PropType['integer'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'Title'
-     */
-    readonly title: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -136,7 +164,7 @@ export interface Deck extends $ObjectTypeDefinition {
     strictProps: Deck.StrictProps;
     requiredProps: 'entityId';
     apiName: 'Deck';
-    description: 'A presentation deck composed of ordered scenes, speaker notes, and publishing metadata.';
+    description: 'A presentation deck composed of ordered scenes, speaker notes, and embedded artifacts.';
     displayName: 'Deck';
     icon: {
       type: 'blueprint';
@@ -145,16 +173,16 @@ export interface Deck extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      embeddedSheets: $ObjectMetadata.Link<Sheet, true>;
-      parentWorkspace: $ObjectMetadata.Link<Workspace, false>;
-      referencedDocuments: $ObjectMetadata.Link<Document, true>;
+      embeddingDecks: $ObjectMetadata.Link<Sheet, true>;
+      referencingDecks: $ObjectMetadata.Link<Document, true>;
       scenes: $ObjectMetadata.Link<Scene, true>;
+      workspace: $ObjectMetadata.Link<Workspace, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -163,9 +191,27 @@ export interface Deck extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'CreatedAt'
        */
       createdAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'DeckTitle'
+       */
+      deckTitle: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'DeckVersion'
+       */
+      deckVersion: $PropertyDef<'integer', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -199,21 +245,27 @@ export interface Deck extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'PublishedAt'
+       *   display name: 'LastModifiedAt'
        */
-      publishedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      lastModifiedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
        *   display name: 'SceneCount'
        */
       sceneCount: $PropertyDef<'integer', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'Title'
-       */
-      title: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

@@ -11,11 +11,29 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace publishDeck {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
       nullable: false;
       type: 'timestamp';
+    };
+    deckTitle: {
+      displayName: 'DeckTitle';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
+    deckVersion: {
+      displayName: 'DeckVersion';
+      multiplicity: false;
+      nullable: false;
+      type: 'integer';
     };
     egressPermitted: {
       displayName: 'EgressPermitted';
@@ -47,23 +65,29 @@ export namespace publishDeck {
       nullable: true;
       type: 'boolean';
     };
-    publishedAt: {
-      displayName: 'PublishedAt';
+    lastModifiedAt: {
+      displayName: 'LastModifiedAt';
       multiplicity: false;
-      nullable: false;
+      nullable: true;
       type: 'timestamp';
+    };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
     };
     sceneCount: {
       displayName: 'SceneCount';
       multiplicity: false;
       nullable: false;
       type: 'integer';
-    };
-    title: {
-      displayName: 'Title';
-      multiplicity: false;
-      nullable: false;
-      type: 'string';
     };
     updatedAt: {
       displayName: 'UpdatedAt';
@@ -80,10 +104,16 @@ export namespace publishDeck {
   };
 
   /**
-   * Marks a deck as published, stamps the publishedAt timestamp, and triggers rendering to the host surface.
+   * Marks a deck as published, making it available for rendering and distribution.
    */
   export interface Params {
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
+
+    readonly deckTitle: ActionParam.PrimitiveType<'string'>;
+
+    readonly deckVersion: ActionParam.PrimitiveType<'integer'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
 
@@ -95,11 +125,13 @@ export namespace publishDeck {
 
     readonly isPublished?: ActionParam.PrimitiveType<'boolean'> | null;
 
-    readonly publishedAt: ActionParam.PrimitiveType<'timestamp'>;
+    readonly lastModifiedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly sceneCount: ActionParam.PrimitiveType<'integer'>;
-
-    readonly title: ActionParam.PrimitiveType<'string'>;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -109,7 +141,7 @@ export namespace publishDeck {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Marks a deck as published, stamps the publishedAt timestamp, and triggers rendering to the host surface.
+     * Marks a deck as published, making it available for rendering and distribution.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: publishDeck.Params,
@@ -124,28 +156,32 @@ export namespace publishDeck {
 }
 
 /**
- * Marks a deck as published, stamps the publishedAt timestamp, and triggers rendering to the host surface.
+ * Marks a deck as published, making it available for rendering and distribution.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
+ * @param {ActionParam.PrimitiveType<"string">} deckTitle
+ * @param {ActionParam.PrimitiveType<"integer">} deckVersion
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
  * @param {ActionParam.PrimitiveType<"boolean">} [isPublished]
- * @param {ActionParam.PrimitiveType<"timestamp">} publishedAt
+ * @param {ActionParam.PrimitiveType<"timestamp">} [lastModifiedAt]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"integer">} sceneCount
- * @param {ActionParam.PrimitiveType<"string">} title
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface publishDeck extends ActionDefinition<publishDeck.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'publishDeck';
-    description: 'Marks a deck as published, stamps the publishedAt timestamp, and triggers rendering to the host surface.';
+    description: 'Marks a deck as published, making it available for rendering and distribution.';
     displayName: 'Publish Deck';
     modifiedEntities: {
       Deck: {
